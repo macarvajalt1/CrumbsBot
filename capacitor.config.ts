@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'crumbsbot',
-  webDir: 'www'
+  appId: 'com.grupo.crumbsbot',
+  appName: 'CrumbsBot',
+  webDir: 'www',
 };
 
 export default config;

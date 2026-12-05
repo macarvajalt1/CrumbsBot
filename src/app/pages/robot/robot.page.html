@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar><ion-title>CrumbsBot: mi robot</ion-title></ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-robot-avatar [config]="config"></app-robot-avatar>
+
+  <ion-item>
+    <ion-label>Color del cuerpo</ion-label>
+    <input type="color" [value]="config.colorCuerpo"
+           (input)="cambiar({ colorCuerpo: $any($event.target).value })">
+  </ion-item>
+
+  <ion-item>
+    <ion-label>Color de detalles</ion-label>
+    <input type="color" [value]="config.colorDetalle"
+           (input)="cambiar({ colorDetalle: $any($event.target).value })">
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="stacked">Tamaño de ojos: {{ config.tamanoOjos }}</ion-label>
+    <ion-range [min]="8" [max]="16" [value]="config.tamanoOjos"
+               (ionInput)="cambiar({ tamanoOjos: +$any($event).detail.value })"></ion-range>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="stacked">Largo de la antena: {{ config.largoAntena }}</ion-label>
+    <ion-range [min]="15" [max]="40" [value]="config.largoAntena"
+               (ionInput)="cambiar({ largoAntena: +$any($event).detail.value })"></ion-range>
+  </ion-item>
+
+  <ion-item>
+    <ion-label position="stacked">Ángulo de la antena: {{ config.anguloAntena }}°</ion-label>
+    <ion-range [min]="30" [max]="150" [value]="config.anguloAntena"
+               (ionInput)="cambiar({ anguloAntena: +$any($event).detail.value })"></ion-range>
+  </ion-item>
+
+  <ion-item>
+    <ion-select label="Accesorio" [value]="config.accesorio"
+                (ionChange)="cambiar({ accesorio: $event.detail.value })">
+      <ion-select-option value="ninguno">Ninguno</ion-select-option>
+      <ion-select-option value="gorra">Gorra</ion-select-option>
+      <ion-select-option value="lentes">Lentes</ion-select-option>
+      <ion-select-option value="capa">Capa</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-button expand="block" (click)="guardar()">Guardar mi robot</ion-button>
+</ion-content>
