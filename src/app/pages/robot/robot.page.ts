@@ -1,28 +1,23 @@
 import { ChangeDetectorRef, Component, inject, type OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import {
-  IonButton, IonButtons, IonContent, IonHeader, IonItem, IonLabel, IonRange,
-  IonSelect, IonSelectOption, IonText, IonTitle, IonToolbar
-} from '@ionic/angular';
+  IonButton, IonContent, IonHeader, IonItem, IonLabel, IonRange,
+  IonSelect, IonSelectOption, IonText, IonTitle, IonToolbar, IonButtons } from '@ionic/angular';
 
 import { RobotAvatarComponent } from '../../components/robot-avatar/robot-avatar.component';
 import { ROBOT_POR_DEFECTO, type RobotConfig } from '../../core/models/robot-config';
-import { AuthService } from '../../core/services/auth.service';
 import { RobotService } from '../../core/services/robot.service';
 
 @Component({
   selector: 'app-robot',
   standalone: true,
-  imports: [
-    IonHeader, IonToolbar, IonTitle, IonButtons, IonContent, IonItem, IonLabel, IonRange,
+  imports: [IonButtons, 
+    IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel, IonRange,
     IonSelect, IonSelectOption, IonButton, IonText, RobotAvatarComponent
   ],
   templateUrl: './robot.page.html'
 })
 export class RobotPage implements OnInit {
   private readonly robots = inject(RobotService);
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
   config: RobotConfig = { ...ROBOT_POR_DEFECTO };
@@ -46,10 +41,5 @@ export class RobotPage implements OnInit {
       ? 'Robot guardado en la nube'
       : 'Guardado solo en este dispositivo, sin conexión';
     this.cdr.markForCheck();
-  }
-
-  async cerrarSesion(): Promise<void> {
-    await this.auth.cerrarSesion();
-    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

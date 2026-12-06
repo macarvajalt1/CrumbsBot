@@ -1,0 +1,18 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom" class="barra">
+    <ion-tab-button tab="inicio">
+      <ion-icon name="home"></ion-icon>
+    </ion-tab-button>
+
+    <ion-tab-button tab="ajustes">
+      <ion-icon name="settings"></ion-icon>
+      @if (avisoAjustes) {
+        <span class="punto"></span>
+      }
+    </ion-tab-button>
+
+    <ion-tab-button tab="robot">
+      <app-robot-mini class="mini" [config]="robots.actual()"></app-robot-mini>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>
