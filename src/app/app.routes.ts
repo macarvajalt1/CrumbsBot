@@ -20,6 +20,18 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/inicio/inicio.page').then(m => m.InicioPage)
       },
       {
+        path: 'retos',
+        loadComponent: () => import('./pages/retos/retos.page').then(m => m.RetosPage)
+      },
+      {
+        path: 'retos/:id',
+        loadComponent: () => import('./pages/reto/reto.page').then(m => m.RetoPage)
+      },
+      {
+        path: 'acerca',
+        loadComponent: () => import('./pages/acerca/acerca.page').then(m => m.AcercaPage)
+      },
+      {
         path: 'robot',
         loadComponent: () => import('./pages/robot/robot.page').then(m => m.RobotPage)
       },

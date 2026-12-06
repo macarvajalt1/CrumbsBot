@@ -14,12 +14,16 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/* Modo oscuro según el sistema */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Modo oscuro por clase: TemaService agrega .ion-palette-dark a <html> */
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+/* El tamaño de letra del usuario se aplica en <html>; estos usan rem para seguirlo */
+ion-title { font-size: 1.25rem; }
+ion-label, ion-button, ion-select, ion-input, ion-note { font-size: 1rem; }
 
 /* Barra de pestañas flotante */
 ion-tab-bar.barra {
-  --background: white;
+  --background: var(--ion-item-background, #fff);
   position: absolute;
   left: 16px;
   right: 16px;
@@ -30,13 +34,13 @@ ion-tab-bar.barra {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 
   ion-tab-button {
-    --color: #222;
-    --color-selected: #222;
+    --color: var(--ion-text-color);
+    --color-selected: var(--ion-color-primary);
     border-radius: 40px;
   }
 
   ion-tab-button.tab-selected {
-    background: #eef0f4;
+    background: rgba(var(--ion-color-primary-rgb), 0.15);
   }
 
   ion-icon {
