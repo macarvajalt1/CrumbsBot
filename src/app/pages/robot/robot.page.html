@@ -1,5 +1,10 @@
 <ion-header>
-  <ion-toolbar><ion-title>CrumbsBot: mi robot</ion-title></ion-toolbar>
+  <ion-toolbar>
+    <ion-title>CrumbsBot: mi robot</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
@@ -46,4 +51,10 @@
   </ion-item>
 
   <ion-button expand="block" (click)="guardar()">Guardar mi robot</ion-button>
+
+  @if (aviso) {
+    <p class="ion-text-center">
+      <ion-text [color]="avisoError ? 'warning' : 'success'">{{ aviso }}</ion-text>
+    </p>
+  }
 </ion-content>

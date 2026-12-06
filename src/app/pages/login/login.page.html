@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar><ion-title>CrumbsBot</ion-title></ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h2>{{ modoRegistro() ? 'Crear cuenta' : 'Iniciar sesión' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="enviar()">
+    <ion-item>
+      <ion-input label="Correo" labelPlacement="stacked" type="email"
+                 autocomplete="email" formControlName="correo"></ion-input>
+    </ion-item>
+    @if (form.controls.correo.touched && form.controls.correo.invalid) {
+      <ion-text color="danger"><small>Escribe un correo válido.</small></ion-text>
+    }
+
+    <ion-item>
+      <ion-input label="Contraseña" labelPlacement="stacked" type="password"
+                 autocomplete="current-password" formControlName="clave"></ion-input>
+    </ion-item>
+    @if (form.controls.clave.touched && form.controls.clave.invalid) {
+      <ion-text color="danger"><small>Mínimo 6 caracteres.</small></ion-text>
+    }
+
+    @if (mensaje()) {
+      <p><ion-text [color]="esError() ? 'danger' : 'success'">{{ mensaje() }}</ion-text></p>
+    }
+
+    <ion-button expand="block" type="submit" [disabled]="cargando()">
+      @if (cargando()) { <ion-spinner name="dots"></ion-spinner> }
+      @else { {{ modoRegistro() ? 'Registrarme' : 'Entrar' }} }
+    </ion-button>
+  </form>
+
+  @if (!modoRegistro()) {
+    <ion-button fill="clear" size="small" (click)="olvideMiClave()">
+      Olvidé mi contraseña
+    </ion-button>
+  }
+
+  <ion-button fill="clear" expand="block" (click)="alternarModo()">
+    {{ modoRegistro() ? 'Ya tengo cuenta' : 'Crear una cuenta' }}
+  </ion-button>
+</ion-content>
