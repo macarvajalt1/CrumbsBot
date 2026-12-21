@@ -51,7 +51,7 @@ src/
    npm install
    ```
 
-3. **Configurar las credenciales de Firebase** (⚠️ no se suben a GitHub):
+3. **Configurar las credenciales de Firebase** 
 
    - Los archivos `environment.ts` y `environment.prod.ts` (con la configuración de Firebase) se entregan **por correo electrónico**, junto con las instrucciones.
    - Copiarlos dentro de `src/environments/`, **sin borrar** `environment.example.ts`.
