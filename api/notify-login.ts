@@ -131,7 +131,13 @@ export default async function handler(req: ReqVercel, res: ResVercel): Promise<v
 
     if (seguridad.data()?.['modoAcceso'] === 'unico') {
       const sesiones = await db.collection(`usuarios/${uid}/sesiones`).get();
-      if (sesiones.docs.some(d => d.id !== sessionId && d.data()['activa'])) {
+      // las sesiones vencidas ya no bloquean el ingreso
+      const horas = Number(process.env['SESION_MAX_HORAS'] ?? '8') || 8;
+      const limite = Date.now() - horas * 60 * 60 * 1000;
+      const hayOtra = sesiones.docs.some(
+        d => d.id !== sessionId && d.data()['activa'] && d.data()['creada'] > limite
+      );
+      if (hayOtra) {
         res.status(409).json({
           error: 'Tu cuenta tiene el modo de un solo dispositivo activo y hay otra sesión abierta.'
         });

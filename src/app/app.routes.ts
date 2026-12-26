@@ -13,6 +13,7 @@ export const routes: Routes = [
   {
     path: 'tabs',
     canActivate: [authGuard, sessionGuard],
+    canActivateChild: [sessionGuard],
     loadComponent: () => import('./pages/tabs/tabs.page').then(m => m.TabsPage),
     children: [
       {

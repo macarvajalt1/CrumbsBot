@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   createUserWithEmailAndPassword,
   onIdTokenChanged,
@@ -26,7 +27,11 @@ export class AuthService {
   private readonly _usuario = signal<Usuario | null>(null);
   readonly usuario = this._usuario.asReadonly();
 
+  private readonly router = inject(Router);
+
   private userFirebase: User | null = null;
+  private uidVigilado: string | null = null;
+  private dejarDeVigilar: (() => void) | null = null;
   private readonly listo: Promise<void>;
 
   constructor() {
@@ -34,6 +39,7 @@ export class AuthService {
     this.listo = new Promise<void>(resolve => {
       onIdTokenChanged(auth, async user => {
         this.userFirebase = user;
+        void this.vigilar(user?.uid ?? null);
         this._usuario.set(
           user ? { uid: user.uid, email: user.email, nombre: user.displayName } : null
         );
@@ -45,6 +51,32 @@ export class AuthService {
         }
         resolve();
       });
+    });
+  }
+
+  private async vigilar(uid: string | null): Promise<void> {
+    if (uid === this.uidVigilado) return;
+    this.detenerVigilancia();
+    this.uidVigilado = uid;
+    if (!uid) return;
+    const detener = await this.sesiones.vigilarSesionActual(uid, () => void this.expulsar());
+    // si el usuario cambió mientras tanto, esta escucha ya no sirve
+    if (this.uidVigilado === uid) this.dejarDeVigilar = detener;
+    else detener();
+  }
+
+  private detenerVigilancia(): void {
+    this.dejarDeVigilar?.();
+    this.dejarDeVigilar = null;
+    this.uidVigilado = null;
+  }
+
+  private async expulsar(): Promise<void> {
+    this.detenerVigilancia();
+    await signOut(auth);
+    await this.router.navigate(['/login'], {
+      queryParams: { motivo: 'cerrada' },
+      replaceUrl: true
     });
   }
 
@@ -108,6 +140,8 @@ export class AuthService {
   }
 
   async cerrarSesion(): Promise<void> {
+    // se detiene antes para no confundir una salida normal con un cierre remoto
+    this.detenerVigilancia();
     await this.sesiones.cerrarSesionActual();
     await signOut(auth);
   }

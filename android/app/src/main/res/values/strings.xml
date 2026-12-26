@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CrumbsBot</string>
+    <string name="title_activity_main">CrumbsBot</string>
+    <string name="package_name">com.grupo.crumbsbot</string>
+    <string name="custom_url_scheme">com.grupo.crumbsbot</string>
+</resources>

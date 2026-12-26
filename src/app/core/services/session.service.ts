@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 
+import { environment } from '../../../environments/environment';
 import { auth, db } from '../firebase';
 import type {
   ConfigSeguridad,
@@ -80,7 +81,11 @@ export class SessionService {
       const sesiones = await this.listarSesiones();
 
       if (modo === 'unico') {
-        const otraActiva = sesiones.some(s => s.activa && s.id !== sessionId);
+        // las sesiones vencidas ya no bloquean el ingreso
+        const limite = Date.now() - environment.sesionMaxHoras * 60 * 60 * 1000;
+        const otraActiva = sesiones.some(
+          s => s.activa && s.id !== sessionId && s.creada > limite
+        );
         if (otraActiva) {
           return {
             permitido: false,
@@ -183,6 +188,21 @@ export class SessionService {
       // sin conexión se permite seguir usando la app offline
       return true;
     }
+  }
+
+  // avisa en el momento en que otro dispositivo cierra esta sesión
+  async vigilarSesionActual(uid: string, alCerrar: () => void): Promise<() => void> {
+    const sessionId = await this.obtenerSesionActualId();
+    let estabaActiva = false;
+    return onSnapshot(
+      this.docSesion(uid, sessionId),
+      snap => {
+        const activa = snap.data()?.['activa'];
+        if (activa === true) estabaActiva = true;
+        else if (activa === false && estabaActiva) alCerrar();
+      },
+      error => console.error('[sesiones] no se pudo vigilar la sesión:', error)
+    );
   }
 
   async cerrarSesionActual(): Promise<void> {
