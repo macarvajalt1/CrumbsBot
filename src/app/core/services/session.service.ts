@@ -123,7 +123,7 @@ export class SessionService {
 
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4500);
+      const timer = setTimeout(() => ctrl.abort(), 12000);
       const resp = await fetch('/api/notify-login', {
         method: 'POST',
         headers: {
