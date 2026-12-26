@@ -21,8 +21,12 @@ interface ReqVercel {
 }
 
 interface ResVercel {
-  status(code: number): { json(body: unknown): void };
+  setHeader(nombre: string, valor: string): void;
+  status(code: number): { json(body: unknown): void; end(): void };
 }
+
+// orígenes desde los que llama la app instalada (Android e iOS)
+const ORIGENES_APP = ['https://localhost', 'capacitor://localhost'];
 
 const primero = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
@@ -78,6 +82,18 @@ async function enviarCorreo(para: string, dispositivo: string, ip: string): Prom
 }
 
 export default async function handler(req: ReqVercel, res: ResVercel): Promise<void> {
+  const origen = primero(req.headers['origin']);
+  if (origen && ORIGENES_APP.includes(origen)) {
+    res.setHeader('Access-Control-Allow-Origin', origen);
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+  // el navegador del celular pregunta primero con OPTIONS
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Método no permitido.' });
     return;

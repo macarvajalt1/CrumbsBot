@@ -13,6 +13,8 @@ import type {
 import { conTiempo } from '../utils/con-tiempo';
 
 const CLAVE_SESION_ID = 'sesion-dispositivo-id';
+// el APK no tiene servidor propio: llama a la función publicada en Vercel
+const URL_WEB = 'https://crumbs-bot.vercel.app';
 
 function generarId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -115,7 +117,9 @@ export class SessionService {
     plataforma: string
   ): Promise<ResultadoRegistroSesion | null> {
     if (typeof window === 'undefined') return null;
-    const esLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const esNativa = Capacitor.isNativePlatform();
+    // en el APK el hostname también es localhost, por eso se revisa primero la plataforma
+    const esLocal = !esNativa && ['localhost', '127.0.0.1'].includes(window.location.hostname);
     if (esLocal) return null;
 
     const token = await auth.currentUser?.getIdToken();
@@ -124,7 +128,7 @@ export class SessionService {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 12000);
-      const resp = await fetch('/api/notify-login', {
+      const resp = await fetch(`${esNativa ? URL_WEB : ''}/api/notify-login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
