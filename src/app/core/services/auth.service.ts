@@ -5,18 +5,23 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
   type User
 } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 
 import { environment } from '../../../environments/environment';
-import { auth } from '../firebase';
+import { auth, db } from '../firebase';
 import type { Usuario } from '../models/usuario';
+import { conTiempo } from '../utils/con-tiempo';
 
+import { SessionService } from './session.service';
 import { StorageService } from './storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly storage = inject(StorageService);
+  private readonly sesiones = inject(SessionService);
 
   private readonly _usuario = signal<Usuario | null>(null);
   readonly usuario = this._usuario.asReadonly();
@@ -29,7 +34,9 @@ export class AuthService {
     this.listo = new Promise<void>(resolve => {
       onIdTokenChanged(auth, async user => {
         this.userFirebase = user;
-        this._usuario.set(user ? { uid: user.uid, email: user.email } : null);
+        this._usuario.set(
+          user ? { uid: user.uid, email: user.email, nombre: user.displayName } : null
+        );
 
         if (user) {
           await this.storage.guardarToken(await user.getIdToken());
@@ -47,11 +54,53 @@ export class AuthService {
   }
 
   async iniciarSesion(correo: string, clave: string): Promise<void> {
-    await signInWithEmailAndPassword(auth, correo, clave);
+    const cred = await signInWithEmailAndPassword(auth, correo, clave);
+    const resultado = await this.sesiones.registrarIngreso(cred.user.uid, cred.user.email);
+    if (!resultado.permitido) {
+      await signOut(auth);
+      throw new Error(
+        resultado.motivo ?? 'No se pudo iniciar sesión por la configuración de dispositivos.'
+      );
+    }
   }
 
-  async registrar(correo: string, clave: string): Promise<void> {
-    await createUserWithEmailAndPassword(auth, correo, clave);
+  async registrar(correo: string, clave: string, nombre?: string): Promise<void> {
+    const cred = await createUserWithEmailAndPassword(auth, correo, clave);
+    const nombreLimpio = nombre?.trim() ?? '';
+    if (nombreLimpio) {
+      await this.guardarNombreEnUsuario(cred.user, nombreLimpio);
+    }
+    await this.sesiones.registrarIngreso(cred.user.uid, cred.user.email);
+  }
+
+  async actualizarNombre(nombre: string): Promise<boolean> {
+    const nombreLimpio = nombre.trim();
+    if (!this.userFirebase || nombreLimpio.length < 2) return false;
+    return this.guardarNombreEnUsuario(this.userFirebase, nombreLimpio);
+  }
+
+  private async guardarNombreEnUsuario(user: User, nombreLimpio: string): Promise<boolean> {
+    await updateProfile(user, { displayName: nombreLimpio });
+    this._usuario.set({
+      uid: user.uid,
+      email: user.email,
+      nombre: nombreLimpio
+    });
+
+    // guarda también el perfil en Firestore sin bloquear si no hay conexión
+    try {
+      await conTiempo(
+        setDoc(
+          doc(db, 'usuarios', user.uid, 'datos', 'perfil'),
+          { nombre: nombreLimpio, email: user.email, modificado: Date.now() },
+          { merge: true }
+        )
+      );
+      return true;
+    } catch (error) {
+      console.error('No se pudo guardar el perfil en Firestore:', error);
+      return false;
+    }
   }
 
   async recuperarClave(correo: string): Promise<void> {
@@ -59,6 +108,7 @@ export class AuthService {
   }
 
   async cerrarSesion(): Promise<void> {
+    await this.sesiones.cerrarSesionActual();
     await signOut(auth);
   }
 
@@ -76,6 +126,9 @@ export class AuthService {
 
   traducirError(error: unknown): string {
     const codigo = (error as { code?: string })?.code ?? '';
+    if (!codigo && error instanceof Error && error.message) {
+      return error.message;
+    }
     switch (codigo) {
       case 'auth/invalid-email':
         return 'El correo no es válido.';

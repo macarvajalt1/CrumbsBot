@@ -1,0 +1,8 @@
+{
+  "buildCommand": "node scripts/generar-env.mjs && npm run build",
+  "outputDirectory": "www",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

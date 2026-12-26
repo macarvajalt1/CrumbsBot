@@ -9,6 +9,7 @@ export interface RetoConProgreso {
   reto: Reto;
   estrellas: number;
   desbloqueado: boolean;
+  motivoBloqueo: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -22,17 +23,17 @@ export class RetosService {
 
   // la lista sin consultar SQLite, para mostrarla de inmediato
   listarSinProgreso(): RetoConProgreso[] {
-    return RETOS.map((reto, i) => ({ reto, estrellas: 0, desbloqueado: i === 0 }));
+    return this.construirLista(new Map());
   }
 
-  // lista los retos con sus estrellas; un reto se desbloquea al ganar al menos 1 estrella en el anterior
+  // lista los retos con sus estrellas y reglas de desbloqueo por estrellas + reto anterior
   async listar(): Promise<RetoConProgreso[]> {
     const progreso = await this.leerProgreso();
-    return RETOS.map((reto, i) => {
-      const estrellas = progreso.get(reto.id) ?? 0;
-      const anterior = i === 0 ? 1 : (progreso.get(RETOS[i - 1].id) ?? 0);
-      return { reto, estrellas, desbloqueado: anterior > 0 };
-    });
+    return this.construirLista(progreso);
+  }
+
+  totalEstrellasMaximas(): number {
+    return RETOS.length * 3;
   }
 
   // guarda el resultado; si ya existía, conserva las mejores estrellas y el menor número de bloques
@@ -55,6 +56,29 @@ export class RetosService {
       console.error('No se pudo guardar el progreso en SQLite:', error);
       return false;
     }
+  }
+
+  private construirLista(progreso: Map<string, number>): RetoConProgreso[] {
+    let totalEstrellas = 0;
+    for (const estrellas of progreso.values()) {
+      totalEstrellas += estrellas;
+    }
+
+    return RETOS.map((reto, i) => {
+      const estrellas = progreso.get(reto.id) ?? 0;
+      const anteriorOk = i === 0 || (progreso.get(RETOS[i - 1].id) ?? 0) > 0;
+      const estrellasOk = totalEstrellas >= reto.estrellasRequeridas;
+      const desbloqueado = anteriorOk && estrellasOk;
+
+      let motivoBloqueo: string | null = null;
+      if (!estrellasOk) {
+        motivoBloqueo = `Necesitas ${reto.estrellasRequeridas} ☆ para entrar`;
+      } else if (!anteriorOk) {
+        motivoBloqueo = 'Completa el reto anterior';
+      }
+
+      return { reto, estrellas, desbloqueado, motivoBloqueo };
+    });
   }
 
   private async leerProgreso(): Promise<Map<string, number>> {

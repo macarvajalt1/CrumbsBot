@@ -1,44 +1,171 @@
-<ion-header>
-  <ion-toolbar><ion-title>CrumbsBot</ion-title></ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true">
+  <div class="fondo">
+    <div class="envoltorio">
+      <div class="robot-box">
+        <app-robot-mini
+          class="robot"
+          [config]="robotElegido()"
+          [ojosCerrados]="escribiendoClave() && !verClave()"
+          [feliz]="exito()"
+        ></app-robot-mini>
+        <div class="globo">{{ saludoRobot() }}</div>
+      </div>
 
-<ion-content class="ion-padding">
-  <h2>{{ modoRegistro() ? 'Crear cuenta' : 'Iniciar sesión' }}</h2>
+      <div class="tarjeta">
+        <h1>
+          @if (!modoRegistro()) { Iniciar sesión }
+          @else if (pasoRegistro() === 1) { Crear cuenta (1/2) }
+          @else { Tu perfil (2/2) }
+        </h1>
 
-  <form [formGroup]="form" (ngSubmit)="enviar()">
-    <ion-item>
-      <ion-input label="Correo" labelPlacement="stacked" type="email"
-                 autocomplete="email" formControlName="correo"></ion-input>
-    </ion-item>
-    @if (form.controls.correo.touched && form.controls.correo.invalid) {
-      <ion-text color="danger"><small>Escribe un correo válido.</small></ion-text>
-    }
+        @if (modoRegistro()) {
+          <div class="pasos">
+            <span [class.activo]="pasoRegistro() >= 1"></span>
+            <span [class.activo]="pasoRegistro() === 2"></span>
+          </div>
+        }
 
-    <ion-item>
-      <ion-input label="Contraseña" labelPlacement="stacked" type="password"
-                 autocomplete="current-password" formControlName="clave"></ion-input>
-    </ion-item>
-    @if (form.controls.clave.touched && form.controls.clave.invalid) {
-      <ion-text color="danger"><small>Mínimo 6 caracteres.</small></ion-text>
-    }
+        <form [formGroup]="form" (ngSubmit)="enviar()">
+          @if (!modoRegistro() || pasoRegistro() === 1) {
+            <ion-item lines="none" class="campo">
+              <ion-input
+                label="Correo"
+                labelPlacement="stacked"
+                type="email"
+                autocomplete="email"
+                placeholder="tu@correo.com"
+                formControlName="correo"
+              ></ion-input>
+            </ion-item>
+            @if (form.controls.correo.touched && form.controls.correo.invalid) {
+              <ion-text color="danger"><small>Escribe un correo válido.</small></ion-text>
+            }
 
-    @if (mensaje()) {
-      <p><ion-text [color]="esError() ? 'danger' : 'success'">{{ mensaje() }}</ion-text></p>
-    }
+            <ion-item lines="none" class="campo">
+              <ion-input
+                label="Contraseña"
+                labelPlacement="stacked"
+                [type]="verClave() ? 'text' : 'password'"
+                [autocomplete]="modoRegistro() ? 'new-password' : 'current-password'"
+                formControlName="clave"
+                (ionFocus)="escribiendoClave.set(true)"
+                (ionBlur)="escribiendoClave.set(false)"
+              ></ion-input>
+              <button
+                type="button"
+                slot="end"
+                class="ojito"
+                [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Ver contraseña'"
+                (click)="alternarVerClave()"
+              >
+                <ion-icon [name]="verClave() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+              </button>
+            </ion-item>
+            @if (form.controls.clave.touched && form.controls.clave.invalid) {
+              <ion-text color="danger"><small>Mínimo 6 caracteres.</small></ion-text>
+            }
 
-    <ion-button expand="block" type="submit" [disabled]="cargando()">
-      @if (cargando()) { <ion-spinner name="dots"></ion-spinner> }
-      @else { {{ modoRegistro() ? 'Registrarme' : 'Entrar' }} }
-    </ion-button>
-  </form>
+            @if (modoRegistro()) {
+              @if (fortaleza().nivel > 0) {
+                <div class="fuerza-wrap">
+                  <div class="barra-fuerza">
+                    <div
+                      class="relleno"
+                      [class]="fortaleza().clase"
+                      [style.width.%]="fortaleza().nivel"
+                    ></div>
+                  </div>
+                  <small>Seguridad: {{ fortaleza().texto }}</small>
+                </div>
+              }
 
-  @if (!modoRegistro()) {
-    <ion-button fill="clear" size="small" (click)="olvideMiClave()">
-      Olvidé mi contraseña
-    </ion-button>
-  }
+              <ion-item lines="none" class="campo">
+                <ion-input
+                  label="Confirmar contraseña"
+                  labelPlacement="stacked"
+                  [type]="verClave() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  formControlName="confirmar"
+                  (ionFocus)="escribiendoClave.set(true)"
+                  (ionBlur)="escribiendoClave.set(false)"
+                ></ion-input>
+              </ion-item>
+            }
+          } @else {
+            <ion-item lines="none" class="campo">
+              <ion-input
+                label="¿Cómo te llamas?"
+                labelPlacement="stacked"
+                type="text"
+                autocomplete="name"
+                placeholder="Ej. Michelle"
+                formControlName="nombre"
+              ></ion-input>
+            </ion-item>
 
-  <ion-button fill="clear" expand="block" (click)="alternarModo()">
-    {{ modoRegistro() ? 'Ya tengo cuenta' : 'Crear una cuenta' }}
-  </ion-button>
+            <p class="etiqueta">Elige el color de tu robot</p>
+            <div class="colores">
+              @for (c of colores; track c.cuerpo) {
+                <button
+                  type="button"
+                  class="color"
+                  [class.activo]="robotElegido().colorCuerpo === c.cuerpo"
+                  [style.background]="c.cuerpo"
+                  [attr.aria-label]="c.nombre"
+                  (click)="elegirColor(c)"
+                ></button>
+              }
+            </div>
+
+            <p class="etiqueta">Accesorio inicial</p>
+            <div class="accesorios">
+              @for (a of accesorios; track a.id) {
+                <button
+                  type="button"
+                  class="acc"
+                  [class.activo]="robotElegido().accesorio === a.id"
+                  (click)="elegirAccesorio(a.id)"
+                >
+                  {{ a.texto }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (mensaje()) {
+            <p class="aviso">
+              <ion-text [color]="esError() ? 'danger' : 'success'">{{ mensaje() }}</ion-text>
+            </p>
+          }
+
+          @if (modoRegistro() && pasoRegistro() === 1) {
+            <ion-button expand="block" type="button" (click)="irAPaso2()">
+              Siguiente
+            </ion-button>
+          } @else {
+            <ion-button expand="block" type="submit" [disabled]="cargando()">
+              @if (cargando()) { <ion-spinner name="dots"></ion-spinner> }
+              @else { {{ modoRegistro() ? 'Crear mi cuenta' : 'Entrar' }} }
+            </ion-button>
+          }
+
+          @if (modoRegistro() && pasoRegistro() === 2) {
+            <ion-button expand="block" fill="outline" type="button" (click)="volverAPaso1()">
+              Atrás
+            </ion-button>
+          }
+        </form>
+
+        @if (!modoRegistro()) {
+          <ion-button fill="clear" size="small" expand="block" (click)="olvideMiClave()">
+            Olvidé mi contraseña
+          </ion-button>
+        }
+
+        <ion-button fill="clear" expand="block" (click)="alternarModo()">
+          {{ modoRegistro() ? 'Ya tengo cuenta' : 'Crear una cuenta' }}
+        </ion-button>
+      </div>
+    </div>
+  </div>
 </ion-content>

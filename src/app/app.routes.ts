@@ -39,6 +39,10 @@ export const routes: Routes = [
         path: 'ajustes',
         loadComponent: () => import('./pages/ajustes/ajustes.page').then(m => m.AjustesPage)
       },
+      {
+        path: 'sesiones',
+        loadComponent: () => import('./pages/sesiones/sesiones.page').then(m => m.SesionesPage)
+      },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' }
     ]
   },

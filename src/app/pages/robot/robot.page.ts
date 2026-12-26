@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, inject, type OnInit } from '@angular/core';
 import {
   IonButton, IonContent, IonHeader, IonItem, IonLabel, IonRange,
-  IonSelect, IonSelectOption, IonText, IonTitle, IonToolbar, IonButtons } from '@ionic/angular';
+  IonSelect, IonSelectOption, IonText, IonTitle, IonToolbar
+} from '@ionic/angular';
 
 import { RobotAvatarComponent } from '../../components/robot-avatar/robot-avatar.component';
 import { ROBOT_POR_DEFECTO, type RobotConfig } from '../../core/models/robot-config';
@@ -10,7 +11,7 @@ import { RobotService } from '../../core/services/robot.service';
 @Component({
   selector: 'app-robot',
   standalone: true,
-  imports: [IonButtons, 
+  imports: [
     IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel, IonRange,
     IonSelect, IonSelectOption, IonButton, IonText, RobotAvatarComponent
   ],

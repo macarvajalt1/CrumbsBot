@@ -1,0 +1,33 @@
+:host { --p: rgba(var(--ion-color-primary-rgb), .12); --s: rgba(0, 0, 0, .1); }
+.fondo {
+  min-height: 100%; display: grid; place-items: center; padding: 16px;
+  background: radial-gradient(circle at 90% 10%, rgba(var(--ion-color-primary-rgb), .32), transparent 36%), radial-gradient(circle at 10% 90%, rgba(var(--ion-color-secondary-rgb), .26), transparent 36%), var(--ion-background-color);
+}
+.envoltorio { width: 100%; max-width: 400px; z-index: 1; }
+.robot-box, .pasos, .colores, .accesorios { display: flex; align-items: center; gap: 8px; }
+.robot-box { flex-direction: column; margin-bottom: 10px; }
+.robot { width: 92px; height: 92px; }
+.globo { background: #ffffffd9; color: #222; padding: 8px 14px; border-radius: 16px; font-size: .9rem; text-align: center; }
+.tarjeta {
+  background: rgba(var(--ion-background-color-rgb, 255, 255, 255), .75); backdrop-filter: blur(14px);
+  border: 1px solid var(--p); border-radius: 24px; padding: 18px; box-shadow: 0 12px 32px var(--s);
+}
+h1 { margin: 0 0 10px; font-size: 1.35rem; text-align: center; }
+.pasos { justify-content: center; margin-bottom: 12px; }
+.pasos span { width: 32px; height: 5px; border-radius: 4px; background: var(--p); }
+.pasos span.activo { background: var(--ion-color-primary); }
+.campo { --background: var(--p); border-radius: 12px; margin-bottom: 8px; }
+.ojito { background: 0; border: 0; font-size: 1.3rem; color: inherit; cursor: pointer; padding: 8px; }
+.fuerza-wrap, .aviso { margin: 6px 0; }
+.barra-fuerza { height: 6px; border-radius: 4px; background: var(--s); overflow: hidden; }
+.relleno { height: 100%; transition: width .25s; }
+.debil { background: var(--ion-color-danger); }
+.media { background: var(--ion-color-warning); }
+.fuerte { background: var(--ion-color-success); }
+.etiqueta { font-weight: 600; font-size: .9rem; margin: 10px 0 6px; }
+.colores, .accesorios { flex-wrap: wrap; margin-bottom: 10px; }
+.color, .acc { border: 2px solid transparent; cursor: pointer; }
+.color { width: 36px; height: 36px; border-radius: 50%; }
+.color.activo, .acc.activo { border-color: var(--ion-text-color); }
+.acc { padding: 6px 10px; border-radius: 12px; background: var(--p); color: inherit; font-size: .85rem; }
+.aviso { text-align: center; }

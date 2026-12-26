@@ -4,6 +4,7 @@ import {
   IonButton,
   IonContent,
   IonHeader,
+  IonInput,
   IonItem,
   IonLabel,
   IonList,
@@ -33,7 +34,7 @@ import { TemaService } from '../../core/services/tema.service';
   standalone: true,
   host: { class: 'ion-page' },
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonList, IonListHeader,
+    IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonInput, IonList, IonListHeader,
     IonItem, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonRange
   ],
   styles: [`
@@ -54,6 +55,31 @@ import { TemaService } from '../../core/services/tema.service';
 
     <ion-content class="ion-padding">
       <ion-list>
+        <ion-list-header><ion-label>Tu perfil</ion-label></ion-list-header>
+        <ion-item>
+          <ion-input
+            label="Tu nombre"
+            labelPlacement="stacked"
+            type="text"
+            autocomplete="name"
+            placeholder="Ej. Michelle"
+            [value]="nombreInput()"
+            (ionInput)="cambiarNombre($event)"
+          ></ion-input>
+        </ion-item>
+        <ion-button
+          expand="block"
+          fill="outline"
+          class="ion-margin-horizontal ion-margin-top"
+          [disabled]="guardandoNombre()"
+          (click)="guardarNombre()"
+        >
+          Guardar nombre
+        </ion-button>
+        @if (avisoNombre()) {
+          <p class="aviso">{{ avisoNombre() }}</p>
+        }
+
         <ion-list-header><ion-label>Color principal</ion-label></ion-list-header>
         <div class="colores">
           @for (c of colores; track c.hex) {
@@ -114,7 +140,11 @@ import { TemaService } from '../../core/services/tema.service';
         <p class="aviso">{{ mensaje() }}</p>
       }
 
-      <ion-button expand="block" fill="outline" class="ion-margin-top" (click)="acerca()">
+      <ion-button expand="block" fill="outline" class="ion-margin-top" (click)="sesiones()">
+        Sesiones y dispositivos
+      </ion-button>
+
+      <ion-button expand="block" fill="outline" (click)="acerca()">
         Acerca de la app
       </ion-button>
 
@@ -134,6 +164,38 @@ export class AjustesPage {
   min = TAMANO_MIN;
   max = TAMANO_MAX;
   mensaje = signal('');
+  nombreInput = signal('');
+  guardandoNombre = signal(false);
+  avisoNombre = signal('');
+
+  ionViewWillEnter(): void {
+    this.nombreInput.set(this.auth.usuario()?.nombre ?? '');
+    this.avisoNombre.set('');
+  }
+
+  cambiarNombre(ev: CustomEvent): void {
+    this.nombreInput.set(String(ev.detail.value ?? ''));
+    this.avisoNombre.set('');
+  }
+
+  async guardarNombre(): Promise<void> {
+    const limpio = this.nombreInput().trim();
+    if (limpio.length < 2) {
+      this.avisoNombre.set('Escribe al menos 2 letras.');
+      return;
+    }
+    this.guardandoNombre.set(true);
+    try {
+      const enNube = await this.auth.actualizarNombre(limpio);
+      this.avisoNombre.set(
+        enNube ? 'Nombre guardado.' : 'Nombre actualizado en tu sesión (sin respaldo en nube).'
+      );
+    } catch {
+      this.avisoNombre.set('No se pudo actualizar tu nombre. Revisa tu conexión.');
+    } finally {
+      this.guardandoNombre.set(false);
+    }
+  }
 
   cambiarModo(ev: CustomEvent): void {
     this.tema.cambiar({ modo: ev.detail.value as ModoTema });
@@ -152,6 +214,10 @@ export class AjustesPage {
     this.mensaje.set(
       enNube ? 'Guardado en tu cuenta.' : 'Guardado en este dispositivo. Se subirá cuando haya conexión.'
     );
+  }
+
+  sesiones(): void {
+    void this.router.navigateByUrl('/tabs/sesiones');
   }
 
   acerca(): void {

@@ -16,5 +16,5 @@ export const sinSesionGuard: CanActivateFn = async () => {
   const router = inject(Router);
 
   await auth.esperarListo();
-  return auth.usuario() ? router.createUrlTree(['/robot']) : true;
+  return auth.usuario() ? router.createUrlTree(['/tabs/robot']) : true;
 };

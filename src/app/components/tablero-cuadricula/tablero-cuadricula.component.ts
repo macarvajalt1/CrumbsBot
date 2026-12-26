@@ -1,8 +1,8 @@
 import { Component, Input } from '@angular/core';
 
-import { RobotMiniComponent } from '../robot-mini/robot-mini.component';
-import type { Reto } from '../../core/models/reto';
+import type { RetoTablero } from '../../core/models/reto';
 import type { RobotConfig } from '../../core/models/robot-config';
+import { RobotMiniComponent } from '../robot-mini/robot-mini.component';
 
 // dibuja la cuadrícula; no calcula nada, solo muestra lo que le pasan
 @Component({
@@ -62,7 +62,7 @@ import type { RobotConfig } from '../../core/models/robot-config';
   `
 })
 export class TableroCuadriculaComponent {
-  @Input({ required: true }) reto!: Reto;
+  @Input({ required: true }) reto!: RetoTablero;
   @Input({ required: true }) robot!: RobotConfig;
   @Input() x = 0;
   @Input() y = 0;

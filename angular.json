@@ -29,6 +29,7 @@
             "assets": [
               {
                 "glob": "**/*",
+                "ignore": ["sql-wasm.wasm"],
                 "input": "src/assets",
                 "output": "assets"
               },

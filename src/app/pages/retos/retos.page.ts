@@ -1,33 +1,123 @@
-import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonHeader, IonItem, IonLabel, IonList, IonNote, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonBadge,
+  IonChip,
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonNote,
+  IonProgressBar,
+  IonTitle,
+  IonToolbar
+} from '@ionic/angular';
 
+import {
+  ETIQUETA_TIPO,
+  MUNDOS,
+  type MundoInfo,
+  type TipoReto
+} from '../../core/models/reto';
 import { RetosService, type RetoConProgreso } from '../../core/services/retos.service';
+
+type FiltroTipo = 'todos' | TipoReto;
+
+interface GrupoMundo {
+  mundo: MundoInfo;
+  retos: RetoConProgreso[];
+}
 
 @Component({
   selector: 'app-retos',
   standalone: true,
   host: { class: 'ion-page' },
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonNote],
+  imports: [
+    IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel,
+    IonNote, IonBadge, IonChip, IonProgressBar
+  ],
+  styles: [`
+    .resumen {
+      padding: 12px 16px; border-radius: 16px; margin-bottom: 12px;
+      background: rgba(var(--ion-color-primary-rgb), 0.12);
+    }
+    .resumen-fila {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-weight: 600;
+    }
+    .filtros {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .mundo-titulo {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 4px 4px; font-weight: 700; font-size: 1rem;
+    }
+    .mundo-req { font-size: 0.8rem; opacity: 0.7; font-weight: 400; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .bloqueo { font-size: 0.78rem; opacity: 0.8; margin-top: 2px; }
+    .estrellas-nota { text-align: right; font-size: 1rem; }
+  `],
   template: `
     <ion-header>
       <ion-toolbar><ion-title>Retos</ion-title></ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
-      <ion-list>
-        @for (r of retos(); track r.reto.id) {
-          <ion-item [button]="r.desbloqueado" [disabled]="!r.desbloqueado" (click)="abrir(r)">
-            <ion-label>
-              <h2>{{ r.reto.titulo }}</h2>
-              <p>{{ r.reto.pilar }}</p>
-            </ion-label>
-            <ion-note slot="end">
-              @if (r.desbloqueado) { {{ estrellas(r.estrellas) }} } @else { 🔒 }
-            </ion-note>
-          </ion-item>
+      <div class="resumen">
+        <div class="resumen-fila">
+          <span>Tus estrellas</span>
+          <span>★ {{ totalEstrellas() }} / {{ maxEstrellas }}</span>
+        </div>
+        <ion-progress-bar [value]="progreso()"></ion-progress-bar>
+      </div>
+
+      <div class="filtros">
+        @for (f of filtros; track f.id) {
+          <ion-chip
+            [outline]="filtro() !== f.id"
+            [color]="filtro() === f.id ? 'primary' : 'medium'"
+            (click)="filtro.set(f.id)"
+          >
+            {{ f.texto }}
+          </ion-chip>
         }
-      </ion-list>
+      </div>
+
+      @for (g of grupos(); track g.mundo.pilar) {
+        <div class="mundo-titulo">
+          <span>{{ g.mundo.icono }} {{ g.mundo.ambiente }} · {{ g.mundo.pilar }}</span>
+          @if (g.mundo.estrellasRequeridas > 0) {
+            <span class="mundo-req">Requiere {{ g.mundo.estrellasRequeridas }} ☆</span>
+          }
+        </div>
+
+        <ion-list inset="true">
+          @for (r of g.retos; track r.reto.id) {
+            <ion-item [button]="r.desbloqueado" [disabled]="!r.desbloqueado" (click)="abrir(r)">
+              <ion-label>
+                <h2>{{ r.reto.titulo }}</h2>
+                <div class="meta-badges">
+                  <ion-badge color="primary">{{ etiquetaTipo[r.reto.tipo] }}</ion-badge>
+                  @if (r.reto.esJefe) {
+                    <ion-badge color="warning">Jefe</ion-badge>
+                  }
+                </div>
+                @if (!r.desbloqueado && r.motivoBloqueo) {
+                  <p class="bloqueo">{{ r.motivoBloqueo }}</p>
+                }
+              </ion-label>
+              <ion-note slot="end" class="estrellas-nota">
+                @if (r.desbloqueado) {
+                  {{ estrellasTexto(r.estrellas) }}
+                } @else {
+                  🔒
+                }
+              </ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      }
     </ion-content>
   `
 })
@@ -35,7 +125,37 @@ export class RetosPage {
   private readonly servicio = inject(RetosService);
   private readonly router = inject(Router);
 
-  retos = signal<RetoConProgreso[]>([]);
+  readonly etiquetaTipo = ETIQUETA_TIPO;
+  readonly maxEstrellas = this.servicio.totalEstrellasMaximas();
+  readonly filtros: { id: FiltroTipo; texto: string }[] = [
+    { id: 'todos', texto: 'Todos' },
+    { id: 'cuadricula', texto: 'Cuadrícula' },
+    { id: 'depurar', texto: 'Depurar' },
+    { id: 'ordenar', texto: 'Ordenar' },
+    { id: 'patron', texto: 'Patrón' }
+  ];
+
+  readonly retos = signal<RetoConProgreso[]>([]);
+  readonly filtro = signal<FiltroTipo>('todos');
+
+  readonly totalEstrellas = computed(() =>
+    this.retos().reduce((suma, r) => suma + r.estrellas, 0)
+  );
+
+  readonly progreso = computed(() =>
+    this.maxEstrellas === 0 ? 0 : this.totalEstrellas() / this.maxEstrellas
+  );
+
+  readonly grupos = computed<GrupoMundo[]>(() => {
+    const tipo = this.filtro();
+    const filtrados =
+      tipo === 'todos' ? this.retos() : this.retos().filter(r => r.reto.tipo === tipo);
+
+    return MUNDOS.map(mundo => ({
+      mundo,
+      retos: filtrados.filter(r => r.reto.pilar === mundo.pilar)
+    })).filter(g => g.retos.length > 0);
+  });
 
   // se ejecuta cada vez que la pantalla aparece, así las estrellas se actualizan al volver de un reto
   async ionViewWillEnter(): Promise<void> {
@@ -44,7 +164,7 @@ export class RetosPage {
     this.retos.set(await this.servicio.listar());
   }
 
-  estrellas(n: number): string {
+  estrellasTexto(n: number): string {
     return '★'.repeat(n) + '☆'.repeat(3 - n);
   }
 
