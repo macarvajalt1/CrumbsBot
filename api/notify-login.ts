@@ -45,11 +45,28 @@ async function enviarCorreo(para: string, dispositivo: string, ip: string): Prom
       to: para,
       subject: 'Nuevo inicio de sesión en CrumbsBot',
       html: `
-        <h2>Se inició sesión en tu cuenta</h2>
-        <p><strong>Dispositivo:</strong> ${escapar(dispositivo)}</p>
-        <p><strong>IP:</strong> ${escapar(ip)}</p>
-        <p><strong>Fecha:</strong> ${fecha}</p>
-        <p>Si no fuiste tú, abre CrumbsBot → Ajustes → Sesiones y cierra esa sesión.</p>
+        <div lang="es" style="margin:0;padding:24px 12px;background:#eef2ff;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden">
+            <tr><td style="background:#4f46e5;padding:28px 24px;text-align:center;color:#ffffff">
+              <div style="font-size:44px;line-height:1">🤖</div>
+              <div style="font-size:22px;font-weight:bold;margin-top:8px">CrumbsBot</div>
+              <div style="font-size:14px;margin-top:4px">Alerta de seguridad</div>
+            </td></tr>
+            <tr><td style="padding:24px">
+              <h2 style="margin:0 0 8px;font-size:19px">Nuevo inicio de sesión</h2>
+              <p style="margin:0 0 16px;font-size:14px;line-height:1.5">Se inició sesión en tu cuenta con estos datos:</p>
+              <div style="background:#f5f7ff;border-radius:12px;padding:16px;font-size:14px;line-height:2">
+                💻 <strong>Dispositivo:</strong> ${escapar(dispositivo)}<br>
+                🌐 <strong>IP:</strong> ${escapar(ip)}<br>
+                🕒 <strong>Fecha:</strong> ${fecha}
+              </div>
+              <p style="text-align:center;margin:24px 0 16px">
+                <a href="https://crumbs-bot.vercel.app/tabs/sesiones" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 24px;border-radius:999px">Revisar mis sesiones</a>
+              </p>
+              <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280">¿Fuiste tú? No necesitas hacer nada. Si no, cierra esa sesión en Ajustes → Sesiones y cambia tu contraseña.</p>
+            </td></tr>
+          </table>
+        </div>
       `
     });
     return true;
