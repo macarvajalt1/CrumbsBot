@@ -36,7 +36,7 @@
     "@capacitor/status-bar": "9.0.2",
     "@ionic/angular": "^9.0.0",
     "firebase": "^13.4.0",
-    "firebase-admin": "^14.7.0",
+    "firebase-admin": "^13.10.0",
     "ionicons": "^8.1.0",
     "jeep-sqlite": "^2.8.0",
     "nodemailer": "10.6.6",
