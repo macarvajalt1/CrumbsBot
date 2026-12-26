@@ -148,6 +148,15 @@ import { TemaService } from '../../core/services/tema.service';
         Acerca de la app
       </ion-button>
 
+      <ion-button expand="block" fill="outline"
+        href="https://crumbsbot-paginaof.vercel.app/" target="_blank">
+        Página oficial
+      </ion-button>
+
+      <ion-button expand="block" fill="clear" href="mailto:crumbsbot.avisos@gmail.com">
+        crumbsbot.avisos@gmail.com
+      </ion-button>
+
       <ion-button expand="block" color="danger" (click)="salir()">
         Cerrar sesión
       </ion-button>

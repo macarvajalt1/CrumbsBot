@@ -67,7 +67,7 @@ async function enviarCorreo(para: string, dispositivo: string, ip: string): Prom
               <p style="text-align:center;margin:24px 0 16px">
                 <a href="https://crumbs-bot.vercel.app/tabs/sesiones" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 24px;border-radius:999px">Revisar mis sesiones</a>
               </p>
-              <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280">¿Fuiste tú? No necesitas hacer nada. Si no, cierra esa sesión en Ajustes → Sesiones y cambia tu contraseña.</p>
+              <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280"><a href="https://crumbsbot-paginaof.vercel.app/" style="color:#4f46e5">Página oficial</a><br>¿Fuiste tú? No necesitas hacer nada. Si no, cierra esa sesión en Ajustes → Sesiones y cambia tu contraseña.</p>
             </td></tr>
           </table>
         </div>

@@ -190,10 +190,7 @@ export class LoginPage {
       this.exito.set(true);
       this.escribiendoClave.set(false);
       await new Promise(r => setTimeout(r, 350));
-      await this.router.navigateByUrl(
-        this.modoRegistro() ? '/tabs/inicio' : '/tabs/robot',
-        { replaceUrl: true }
-      );
+      await this.router.navigateByUrl('/tabs/inicio', { replaceUrl: true });
     } catch (e) {
       this.mostrar(this.auth.traducirError(e), true);
     } finally {
