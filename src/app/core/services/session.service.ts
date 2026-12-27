@@ -103,6 +103,7 @@ export class SessionService {
         dispositivo,
         plataforma,
         ip: previa?.ip ?? 'No disponible (local)',
+        ciudad: previa?.ciudad ?? '',
         creada: ahora,
         ultimaActividad: ahora,
         activa: true

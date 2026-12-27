@@ -106,7 +106,7 @@ import { SessionService } from '../../core/services/session.service';
               <ion-label>
                 <h2>{{ actual.dispositivo }}</h2>
                 <p class="detalle">{{ actual.email || auth.usuario()?.email }}</p>
-                <p class="detalle">IP: {{ actual.ip }} · Última: {{ formatear(actual.ultimaActividad) }}</p>
+                <p class="detalle">IP: {{ actual.ip }}{{ actual.ciudad ? ' · ' + actual.ciudad : '' }} · Última: {{ formatear(actual.ultimaActividad) }}</p>
                 <div class="badges">
                   <ion-badge color="success">Activa</ion-badge>
                   <ion-badge color="primary">Este dispositivo</ion-badge>
@@ -132,7 +132,7 @@ import { SessionService } from '../../core/services/session.service';
               ></ion-icon>
               <ion-label>
                 <h2>{{ s.dispositivo }}</h2>
-                <p class="detalle">IP: {{ s.ip }} · {{ formatear(s.ultimaActividad) }}</p>
+                <p class="detalle">IP: {{ s.ip }}{{ s.ciudad ? ' · ' + s.ciudad : '' }} · {{ formatear(s.ultimaActividad) }}</p>
                 <div class="badges">
                   <ion-badge [color]="s.activa ? 'success' : 'medium'">
                     {{ s.activa ? 'Activa' : 'Cerrada' }}

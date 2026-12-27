@@ -7,6 +7,7 @@ export interface SesionDispositivo {
   dispositivo: string;
   plataforma: string;
   ip: string;
+  ciudad?: string;
   creada: number;
   ultimaActividad: number;
   activa: boolean;

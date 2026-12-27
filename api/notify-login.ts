@@ -145,6 +145,9 @@ export default async function handler(req: ReqVercel, res: ResVercel): Promise<v
       }
     }
 
+    // ciudad aproximada según la IP (la entrega Vercel codificada)
+    const ciudad = decodeURIComponent(primero(req.headers['x-vercel-ip-city']) ?? '');
+
     const ahora = Date.now();
     await db.doc(`usuarios/${uid}/sesiones/${sessionId}`).set({
       id: sessionId,
@@ -153,12 +156,15 @@ export default async function handler(req: ReqVercel, res: ResVercel): Promise<v
       dispositivo,
       plataforma,
       ip,
+      ciudad,
       creada: ahora,
       ultimaActividad: ahora,
       activa: true
     });
 
-    const alertaCorreo = email ? await enviarCorreo(email, dispositivo, ip) : false;
+    // avisa en cada inicio de sesión
+    const lugar = ciudad ? `${ip} (${ciudad})` : ip;
+    const alertaCorreo = email ? await enviarCorreo(email, dispositivo, lugar) : false;
     res.status(200).json({ ok: true, ip, alertaCorreo });
   } catch (error) {
     console.error('[notify-login] error:', error);
