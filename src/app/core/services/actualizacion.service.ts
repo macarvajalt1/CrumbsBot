@@ -28,7 +28,9 @@ export class ActualizacionService {
       if (!(nueva.versionCode > instalada)) return;
 
       const alerta = await this.alertas.create({
-        header: `Actualización ${nueva.versionName}`,
+        cssClass: 'alerta-actualizacion',
+        header: '🚀 ¡Nueva versión!',
+        subHeader: `CrumbsBot ${nueva.versionName}`,
         message: nueva.mensaje,
         buttons: [
           { text: 'Más tarde', role: 'cancel' },
