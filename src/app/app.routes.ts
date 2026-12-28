@@ -37,6 +37,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/robot/robot.page').then(m => m.RobotPage)
       },
       {
+        path: 'tienda',
+        redirectTo: 'robot'
+      },
+      {
+        path: 'perfil',
+        loadComponent: () => import('./pages/perfil/perfil.page').then(m => m.PerfilPage)
+      },
+      {
         path: 'ajustes',
         loadComponent: () => import('./pages/ajustes/ajustes.page').then(m => m.AjustesPage)
       },

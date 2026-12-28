@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   IonBadge,
+  IonButton,
+  IonButtons,
   IonChip,
   IonContent,
   IonHeader,
@@ -20,6 +22,7 @@ import {
   type MundoInfo,
   type TipoReto
 } from '../../core/models/reto';
+import { GamificacionService } from '../../core/services/gamificacion.service';
 import { RetosService, type RetoConProgreso } from '../../core/services/retos.service';
 
 type FiltroTipo = 'todos' | TipoReto;
@@ -35,7 +38,7 @@ interface GrupoMundo {
   host: { class: 'ion-page' },
   imports: [
     IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel,
-    IonNote, IonBadge, IonChip, IonProgressBar
+    IonNote, IonBadge, IonButton, IonButtons, IonChip, IonProgressBar
   ],
   styles: [`
     .resumen {
@@ -60,7 +63,9 @@ interface GrupoMundo {
   `],
   template: `
     <ion-header>
-      <ion-toolbar><ion-title>Retos</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>Retos</ion-title>
+        <ion-buttons slot="end"><ion-button (click)="irTienda()">🪙 {{ monedas() }} · Tienda</ion-button></ion-buttons>
+      </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
@@ -70,6 +75,12 @@ interface GrupoMundo {
           <span>★ {{ totalEstrellas() }} / {{ maxEstrellas }}</span>
         </div>
         <ion-progress-bar [value]="progreso()"></ion-progress-bar>
+      </div>
+
+      <div class="resumen">
+        <div class="resumen-fila"><span>Logros</span><span>{{ xp() }} XP</span></div>
+        <div>{{ medallas().includes('primer-reto') ? '🏅' : '🔒' }} Primer reto completado</div>
+        <div>{{ medallas().includes('aprendiz') ? '🏅' : '🔒' }} Aprendiz: junta 200 XP</div>
       </div>
 
       <div class="filtros">
@@ -125,6 +136,15 @@ export class RetosPage {
   private readonly servicio = inject(RetosService);
   private readonly router = inject(Router);
 
+  private readonly juego = inject(GamificacionService);
+  readonly monedas = signal(0);
+  readonly xp = signal(0);
+  readonly medallas = signal<string[]>([]);
+
+  irTienda(): void {
+    void this.router.navigate(['/tabs/tienda']);
+  }
+
   readonly etiquetaTipo = ETIQUETA_TIPO;
   readonly maxEstrellas = this.servicio.totalEstrellasMaximas();
   readonly filtros: { id: FiltroTipo; texto: string }[] = [
@@ -162,6 +182,10 @@ export class RetosPage {
     // primero se muestra la lista, y cuando SQLite responde se actualizan las estrellas
     this.retos.set(this.servicio.listarSinProgreso());
     this.retos.set(await this.servicio.listar());
+    const perfil = await this.juego.cargar();
+    this.monedas.set(perfil.monedas);
+    this.xp.set(perfil.experiencia);
+    this.medallas.set(perfil.medallas);
   }
 
   estrellasTexto(n: number): string {

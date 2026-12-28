@@ -4,6 +4,7 @@ import { RETOS, type ProgresoReto, type Reto } from '../models/reto';
 
 import { AuthService } from './auth.service';
 import { SqliteService } from './sqlite.service';
+import { GamificacionService } from './gamificacion.service';
 
 export interface RetoConProgreso {
   reto: Reto;
@@ -16,6 +17,7 @@ export interface RetoConProgreso {
 export class RetosService {
   private readonly sqlite = inject(SqliteService);
   private readonly auth = inject(AuthService);
+  private readonly juego = inject(GamificacionService);
 
   buscar(id: string): Reto | undefined {
     return RETOS.find(r => r.id === id);
@@ -29,6 +31,7 @@ export class RetosService {
   // lista los retos con sus estrellas y reglas de desbloqueo por estrellas + reto anterior
   async listar(): Promise<RetoConProgreso[]> {
     const progreso = await this.leerProgreso();
+    await this.pagarPendientes(progreso);
     return this.construirLista(progreso);
   }
 
@@ -42,6 +45,9 @@ export class RetosService {
     if (!uid) return false;
 
     try {
+      const existente = await this.sqlite.consultar<{ reto_id: string }>(
+        'SELECT reto_id FROM progreso WHERE uid = ? AND reto_id = ?', [uid, retoId]
+      );
       await this.sqlite.ejecutar(
         `INSERT INTO progreso (uid, reto_id, estrellas, mejor_pasos, fecha)
          VALUES (?, ?, ?, ?, ?)
@@ -51,10 +57,24 @@ export class RetosService {
            fecha       = excluded.fecha`,
         [uid, retoId, estrellas, bloques, Date.now()]
       );
+      if (existente.length === 0) await this.juego.registrarReto(retoId);
       return true;
     } catch (error) {
       console.error('No se pudo guardar el progreso en SQLite:', error);
       return false;
+    }
+  }
+
+  // paga los retos que se completaron antes de que existieran las monedas
+  private async pagarPendientes(progreso: Map<string, number>): Promise<void> {
+    if (progreso.size === 0) return;
+    try {
+      const { retosCompletados } = await this.juego.cargar();
+      for (const [id, estrellas] of progreso) {
+        if (estrellas > 0 && !retosCompletados.includes(id)) await this.juego.registrarReto(id);
+      }
+    } catch (error) {
+      console.warn('[juego] No se pudieron entregar monedas pendientes:', error);
     }
   }
 

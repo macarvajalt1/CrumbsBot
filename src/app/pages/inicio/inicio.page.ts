@@ -11,6 +11,8 @@ import {
 } from '@ionic/angular';
 
 import { AppInfoService } from '../../core/services/app-info.service';
+import { RetosService } from '../../core/services/retos.service';
+import { GamificacionService } from '../../core/services/gamificacion.service';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -28,7 +30,7 @@ import { AuthService } from '../../core/services/auth.service';
   `],
   template: `
     <ion-header>
-      <ion-toolbar><ion-title>{{ info.datos().nombre }}</ion-title></ion-toolbar>
+      <ion-toolbar><ion-title>{{ info.datos().nombre }}</ion-title><span slot="end" class="ion-padding-end"><b>🪙 {{ monedas() }}</b></span></ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
@@ -37,7 +39,11 @@ import { AuthService } from '../../core/services/auth.service';
       <div class="tarjeta-nombre">
         <h3>¿Listo para programar?</h3>
         <p>Guía a tu robot hasta la meta y entrena tu pensamiento computacional.</p>
-        <ion-button expand="block" routerLink="/tabs/retos">Jugar retos</ion-button>
+        @if (siguiente(); as s) {
+          <ion-button expand="block" [routerLink]="['/tabs/retos', s.id]">▶ Continuar: {{ s.titulo }}</ion-button>
+        } @else {
+          <ion-button expand="block" routerLink="/tabs/retos">Jugar retos</ion-button>
+        }
         <ion-button expand="block" fill="outline" routerLink="/tabs/robot">Personalizar mi robot</ion-button>
       </div>
 
@@ -88,6 +94,16 @@ import { AuthService } from '../../core/services/auth.service';
 export class InicioPage {
   auth = inject(AuthService);
   info = inject(AppInfoService);
+  private readonly retos = inject(RetosService);
+  private readonly juego = inject(GamificacionService);
+  readonly monedas = signal(0);
+  readonly siguiente = signal<{ id: string; titulo: string } | null>(null);
+
+  async ionViewWillEnter(): Promise<void> {
+    const lista = await this.retos.listar();
+    this.siguiente.set(lista.find(r => r.desbloqueado && r.estrellas === 0)?.reto ?? null);
+    this.monedas.set((await this.juego.cargar()).monedas);
+  }
 
   nombre = signal('');
   guardando = signal(false);

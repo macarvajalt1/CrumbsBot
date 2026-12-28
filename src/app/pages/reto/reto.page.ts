@@ -41,6 +41,9 @@ import {
   type Estado
 } from '../../core/utils/simulador';
 
+import { Router } from '@angular/router';
+import { GamificacionService } from '../../core/services/gamificacion.service';
+
 const esperar = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
 @Component({
@@ -52,6 +55,16 @@ const esperar = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
     IonButton, IonBadge, IonSelect, IonSelectOption, TableroCuadriculaComponent
   ],
   styles: [`
+    .velo { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(10,14,35,.72); overflow: hidden; }
+    .premio { position: relative; width: min(360px,100%); padding: 24px 20px; border-radius: 28px; text-align: center; background: var(--ion-background-color,#fff); color: var(--ion-text-color); border-bottom: 8px solid var(--ion-color-primary); animation: salto .45s cubic-bezier(.2,1.5,.4,1); }
+    .premio h2 { font-size: 1.6rem; font-weight: 800; margin: 4px 0; }
+    .trofeo { font-size: 4rem; }
+    .estrellas { font-size: 2.6rem; color: #f5b301; letter-spacing: 6px; }
+    .ganancia { display: inline-block; margin: 8px 0 14px; padding: 8px 18px; border-radius: 99px; font-weight: 800; background: rgba(245,179,1,.2); }
+    .confeti { position: absolute; top: -20px; width: 10px; height: 16px; animation: caer 2.4s linear infinite; }
+    @keyframes salto { from { transform: scale(.5); opacity: 0; } }
+    @keyframes caer { to { transform: translateY(105vh) rotate(720deg); } }
+    @media (prefers-reduced-motion: reduce) { .premio { animation: none; } .confeti { display: none; } }
     :host { --bg1: rgba(var(--ion-color-primary-rgb), .1); --bg2: rgba(var(--ion-color-primary-rgb), .2); }
     .cabecera, .paleta, .fila, .cuerpo-loop, .programa, .secuencia, .opciones-patron, .paso-item { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .cabecera, .paleta, .fila, .cuerpo-loop, .constructor { margin-bottom: 8px; }
@@ -90,6 +103,25 @@ const esperar = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
           <ion-title>{{ r.titulo }}</ion-title>
         </ion-toolbar>
       </ion-header>
+
+      @if (victoria(); as v) {
+        <div class="velo" role="dialog" aria-modal="true" aria-labelledby="titulo-premio">
+          @for (i of confeti; track i) {
+            <span class="confeti" [style.left.%]="(i * 37) % 100" [style.animationDelay.ms]="(i * 130) % 2000" [style.background]="colores[i % 4]"></span>
+          }
+          <div class="premio">
+            <div class="trofeo">🏆</div>
+            <h2 id="titulo-premio">¡Reto completado!</h2>
+            <div class="estrellas" [attr.aria-label]="v.estrellas + ' de 3 estrellas'">{{ '★★★'.slice(0, v.estrellas) }}{{ '☆☆☆'.slice(v.estrellas) }}</div>
+            @if (v.extra) { <p>{{ v.extra }}</p> }
+            <div class="ganancia">{{ v.ganadas > 0 ? '🪙 +' + v.ganadas + ' monedas' : 'Ya cobraste este reto' }} · Saldo: {{ v.saldo }}</div>
+            @if (!v.guardado) { <p>No se pudo guardar el progreso.</p> }
+            @if (v.siguiente) { <ion-button expand="block" (click)="irA('/tabs/retos/' + v.siguiente)">Siguiente reto</ion-button> }
+            <ion-button expand="block" color="warning" (click)="irA('/tabs/tienda')">Ir a la tienda</ion-button>
+            <ion-button expand="block" fill="clear" (click)="victoria.set(null)">Cerrar</ion-button>
+          </div>
+        </div>
+      }
 
       <ion-content class="ion-padding">
         <div class="cabecera">
@@ -355,6 +387,17 @@ export class RetoPage implements OnInit {
   private readonly retosService = inject(RetosService);
   readonly robots = inject(RobotService);
 
+  private readonly juego = inject(GamificacionService);
+  private readonly router = inject(Router);
+  readonly victoria = signal<{ estrellas: number; ganadas: number; saldo: number; guardado: boolean; extra: string; siguiente: string | null } | null>(null);
+  readonly confeti = Array.from({ length: 30 }, (_, i) => i);
+  readonly colores = ['#f5b301', '#ef476f', '#06d6a0', '#4cc9f0'];
+
+  irA(ruta: string): void {
+    this.victoria.set(null);
+    void this.router.navigateByUrl(ruta);
+  }
+
   readonly etiquetaComando = ETIQUETA_COMANDO;
   readonly etiquetaCondicion = ETIQUETA_CONDICION;
   readonly etiquetaTipo = ETIQUETA_TIPO;
@@ -607,11 +650,18 @@ export class RetoPage implements OnInit {
     estrellas: number,
     extra = ''
   ): Promise<void> {
+    const saldo = async () => (await this.juego.cargar().catch(() => null))?.monedas ?? 0;
+    const antes = await saldo();
     const guardado = await this.retosService.guardarResultado(retoId, pasos, estrellas);
-    this.mensaje.set(
-      `¡Lo lograste! ${'★'.repeat(estrellas)}${'☆'.repeat(3 - estrellas)}${extra}` +
-        (guardado ? '' : ' (no se pudo guardar el progreso)')
-    );
+    const despues = await saldo();
+    const lista = await this.retosService.listar();
+    const proximo = lista[lista.findIndex(r => r.reto.id === retoId) + 1];
+    this.mensaje.set('¡Lo lograste!');
+    this.victoria.set({
+      estrellas, guardado, extra: extra.trim(), saldo: despues,
+      ganadas: Math.max(0, despues - antes),
+      siguiente: proximo?.desbloqueado ? proximo.reto.id : null
+    });
   }
 
   private registrarFallo(texto: string): void {

@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
@@ -35,7 +35,7 @@ import { TemaService } from '../../core/services/tema.service';
   host: { class: 'ion-page' },
   imports: [
     IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonInput, IonList, IonListHeader,
-    IonItem, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonRange
+    IonItem, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonRange, RouterLink
   ],
   styles: [`
     ion-list-header { font-weight: 700; }
@@ -54,7 +54,7 @@ import { TemaService } from '../../core/services/tema.service';
 
     <ion-content>
       <ion-list inset="true">
-        <ion-list-header><ion-label>👤 Mi perfil</ion-label></ion-list-header>
+        <ion-list-header><ion-label>👤 Mi cuenta</ion-label></ion-list-header>
         <ion-item>
           <ion-input label="Tu nombre" labelPlacement="stacked" autocomplete="name"
             [value]="nombreInput()" (ionInput)="cambiarNombre($event)"></ion-input>
@@ -63,6 +63,9 @@ import { TemaService } from '../../core/services/tema.service';
           </ion-button>
         </ion-item>
         @if (avisoNombre()) { <p class="aviso">{{ avisoNombre() }}</p> }
+        <ion-item button="true" detail="true" (click)="sesiones()">
+          <ion-label>Sesiones y dispositivos</ion-label>
+        </ion-item>
       </ion-list>
 
       <ion-list inset="true">
@@ -103,10 +106,7 @@ import { TemaService } from '../../core/services/tema.service';
       </ion-list>
 
       <ion-list inset="true">
-        <ion-list-header><ion-label>🔐 Cuenta e información</ion-label></ion-list-header>
-        <ion-item button="true" detail="true" (click)="sesiones()">
-          <ion-label>Sesiones y dispositivos</ion-label>
-        </ion-item>
+        <ion-list-header><ion-label>ℹ️ Información</ion-label></ion-list-header>
         <ion-item button="true" detail="true" (click)="acerca()">
           <ion-label>Acerca de la app</ion-label>
         </ion-item>

@@ -1,55 +1,66 @@
 <ion-header>
-  <ion-toolbar><ion-title>Mi robot</ion-title></ion-toolbar>
+  <ion-toolbar>
+    <ion-title>Mi robot</ion-title>
+    <span slot="end" class="saldo">🪙 {{ monedas() }}</span>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <app-robot-avatar [config]="config"></app-robot-avatar>
+  <div class="escenario"><app-robot-avatar [config]="config()"></app-robot-avatar></div>
 
-  <ion-item>
-    <ion-label>Color del cuerpo</ion-label>
-    <input type="color" [value]="config.colorCuerpo"
-           (input)="cambiar({ colorCuerpo: $any($event.target).value })">
-  </ion-item>
+  <ion-segment [value]="vista()" (ionChange)="vista.set($any($event).detail.value)">
+    <ion-segment-button value="estilos"><ion-label>🛍️ Estilos</ion-label></ion-segment-button>
+    <ion-segment-button value="editar"><ion-label>🛠️ Personalizar</ion-label></ion-segment-button>
+  </ion-segment>
 
-  <ion-item>
-    <ion-label>Color de detalles</ion-label>
-    <input type="color" [value]="config.colorDetalle"
-           (input)="cambiar({ colorDetalle: $any($event.target).value })">
-  </ion-item>
+  @if (aviso()) { <p class="aviso" role="status">{{ aviso() }}</p> }
 
-  <ion-item>
-    <ion-label position="stacked">Tamaño de ojos: {{ config.tamanoOjos }}</ion-label>
-    <ion-range [min]="8" [max]="16" [value]="config.tamanoOjos"
-               (ionInput)="cambiar({ tamanoOjos: +$any($event).detail.value })"></ion-range>
-  </ion-item>
-
-  <ion-item>
-    <ion-label position="stacked">Largo de la antena: {{ config.largoAntena }}</ion-label>
-    <ion-range [min]="15" [max]="40" [value]="config.largoAntena"
-               (ionInput)="cambiar({ largoAntena: +$any($event).detail.value })"></ion-range>
-  </ion-item>
-
-  <ion-item>
-    <ion-label position="stacked">Ángulo de la antena: {{ config.anguloAntena }}°</ion-label>
-    <ion-range [min]="30" [max]="150" [value]="config.anguloAntena"
-               (ionInput)="cambiar({ anguloAntena: +$any($event).detail.value })"></ion-range>
-  </ion-item>
-
-  <ion-item>
-    <ion-select label="Accesorio" [value]="config.accesorio"
-                (ionChange)="cambiar({ accesorio: $event.detail.value })">
-      <ion-select-option value="ninguno">Ninguno</ion-select-option>
-      <ion-select-option value="gorra">Gorra</ion-select-option>
-      <ion-select-option value="lentes">Lentes</ion-select-option>
-      <ion-select-option value="capa">Capa</ion-select-option>
-    </ion-select>
-  </ion-item>
-
-  <ion-button expand="block" (click)="guardar()">Guardar mi robot</ion-button>
-
-  @if (aviso) {
-    <p class="ion-text-center">
-      <ion-text [color]="avisoError ? 'warning' : 'success'">{{ aviso }}</ion-text>
-    </p>
+  @if (vista() === 'estilos') {
+    <div class="catalogo">
+      @for (s of skins; track s.id) {
+        <div class="skin" [class.puesta]="puesta(s)">
+          <div class="muestra" [style.background]="s.cuerpo" [style.borderColor]="s.detalle">{{ s.emoji }}</div>
+          <strong>{{ s.nombre }}</strong>
+          @if (puesta(s)) {
+            <ion-button expand="block" size="small" fill="outline" disabled>En uso</ion-button>
+          } @else if (mias().includes(s.id)) {
+            <ion-button expand="block" size="small" [disabled]="ocupado()" (click)="elegir(s)">Usar</ion-button>
+          } @else {
+            <ion-button expand="block" size="small" color="warning" [disabled]="ocupado() || monedas() < s.precio" (click)="elegir(s)">
+              {{ monedas() < s.precio ? '🔒 ' : 'Comprar ' }}🪙 {{ s.precio }}
+            </ion-button>
+          }
+        </div>
+      }
+    </div>
+    <p class="aviso">Ganas 20 monedas por cada reto nuevo que completes.</p>
+  } @else {
+    <ion-list inset="true">
+      <ion-item>
+        <ion-label>Color del cuerpo</ion-label>
+        <input type="color" aria-label="Color del cuerpo" [value]="config().colorCuerpo" (input)="cambiar({ colorCuerpo: $any($event.target).value })">
+      </ion-item>
+      <ion-item>
+        <ion-label>Color de detalles</ion-label>
+        <input type="color" aria-label="Color de detalles" [value]="config().colorDetalle" (input)="cambiar({ colorDetalle: $any($event.target).value })">
+      </ion-item>
+      <ion-item>
+        <ion-range label="Ojos" [min]="8" [max]="16" [value]="config().tamanoOjos" (ionInput)="cambiar({ tamanoOjos: +$any($event).detail.value })"></ion-range>
+      </ion-item>
+      <ion-item>
+        <ion-range label="Antena" [min]="15" [max]="40" [value]="config().largoAntena" (ionInput)="cambiar({ largoAntena: +$any($event).detail.value })"></ion-range>
+      </ion-item>
+      <ion-item>
+        <ion-range label="Inclinación" [min]="30" [max]="150" [value]="config().anguloAntena" (ionInput)="cambiar({ anguloAntena: +$any($event).detail.value })"></ion-range>
+      </ion-item>
+    </ion-list>
+    <strong>Accesorio</strong>
+    <div class="accesorios">
+      @for (a of accesorios; track a) {
+        <ion-button size="small" [fill]="config().accesorio === a ? 'solid' : 'outline'" [disabled]="a === 'capa' && !capaLibre() && config().accesorio !== 'capa'" (click)="cambiar({ accesorio: a })">{{ a === 'capa' && !capaLibre() && config().accesorio !== 'capa' ? '🔒 ' : '' }}{{ a }}</ion-button>
+      }
+    </div>
+    @if (!capaLibre()) { <p class="aviso">La capa se desbloquea al completar el Bosque 🌲</p> }
+    <p class="aviso">Los cambios se guardan solos.</p>
   }
 </ion-content>

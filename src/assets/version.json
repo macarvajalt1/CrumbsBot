@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
+  "versionCode": 3,
+  "versionName": "1.2",
   "apkUrl": "https://github.com/macarvajalt1/CrumbsBot/releases/latest/download/crumbsbot.apk",
-  "mensaje": "Hay una nueva versión de CrumbsBot con mejoras."
+  "mensaje": "CrumbsBot 1.2: ventana de reto completado, monedas, tienda y nuevo diseño."
 }

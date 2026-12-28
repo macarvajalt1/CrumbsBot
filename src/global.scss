@@ -85,3 +85,13 @@ ion-tabs ion-content::part(scroll) {
     padding: 0 20px;
   }
 }
+
+/* estilo general 1.2 */
+ion-header { box-shadow: none; }
+ion-header::after { display: none; }
+ion-header ion-toolbar { --background: var(--ion-background-color, #fff); --color: var(--ion-text-color); --border-width: 0; }
+ion-header ion-title { font-size: 1.5rem; font-weight: 800; color: var(--ion-color-primary); }
+ion-content ion-button.button-solid { --border-radius: 16px; --box-shadow: 0 4px 0 rgba(0,0,0,.2); font-weight: 700; }
+ion-content ion-button.button-solid:active { transform: translateY(3px); --box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+ion-list.list-inset { border-radius: 20px; }
+ion-card { border-radius: 20px; }
